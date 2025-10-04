@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Ciaa</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <style>
+        /* Gaya dasar untuk menempatkan kanvas di tengah */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #d3dae8; /* Warna latar belakang dari Python */
+            overflow: hidden; /* Mencegah scroll */
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // Data yang dikonversi dari Python
+        const colorPalette = {
+            "light_green": "#c5e8c8",
+            "medium_green": "#a3d2a7",
+            "light_yellow": "#f7e8aa",
+            "cream": "#fffceb",
+            "off_white": "#fffdf4",
+            "brown": "#8b5a2b",
+            "dark_brown": "#5e4425",
+            "orange": "#ffa500",
+            "golden_yellow": "#ffb732",
+            "teal": "#66cccc",
+            "flame_orange": "#ff6600",
+            "sky_blue": "#87ceeb",
+            "light_steel": "#b0c4de",
+            "confetti_colors": ["#4CAF50", "#FFC107", "#2196F3", "#FF5722", "#9C27B0", "#3F51B5", "#00BCD4", "#009688"]
+        };
+
+        // Posisi sumbu (0,0) di p5.js berada di tengah, seperti di Turtle.
+        let canvasWidth = 900;
+        let canvasHeight = 800;
+        let offsetX = canvasWidth / 2;
+        let offsetY = canvasHeight / 2;
+
+        function setup() {
+            createCanvas(canvasWidth, canvasHeight);
+            angleMode(DEGREES); // Menggunakan derajat, seperti di Turtle
+            noLoop(); // Hanya menggambar sekali
+        }
+
+        // --- Fungsi Konversi Geometri ---
+
+        function ellipseX(width, angle_deg) {
+            return width * cos(angle_deg);
+        }
+
+        function ellipseY(height, angle_deg) {
+            // Perhatikan: Sumbu Y di p5.js terbalik (0 di atas).
+            // Kita perlu membalik sumbu Y atau menyesuaikan y_offset.
+            return height * sin(angle_deg);
+        }
+
+        function drawEllipse(width, height, outline_color, fill_color, y_center = 0) {
+            stroke(outline_color);
+            fill(fill_color);
+            beginShape();
+            for (let deg = 0; deg <= 360; deg += 1) {
+                let x = ellipseX(width, deg) + offsetX;
+                let y = -ellipseY(height, deg) + offsetY - y_center; // Membalik y
+                vertex(x, y);
+            }
+            endShape(CLOSE);
+        }
+
+        function drawCakeLayer(width, height, outline_color, fill_color, y_offset) {
+            drawEllipse(width, height, outline_color, fill_color, y_offset);
+        }
+
+        function drawCandle(x_pos, y_base, height) {
+            let cx = x_pos + offsetX;
+            let cy_base = offsetY - y_base; // Membalik y
+
+            // 1. Badan Lilin (Kotak 3D/Elips Vertikal) - Dikonversi ke bentuk custom
+            stroke(colorPalette["teal"]);
+            fill(colorPalette["teal"]);
+            strokeWeight(3);
+
+            beginShape();
+            // Atas Kiri (dari ellipse 360-180)
+            for (let deg = 360; deg >= 180; deg -= 10) {
+                let x = ellipseX(4, deg) + x_pos + offsetX;
+                let y = -ellipseY(1, deg) + offsetY - (y_base + height);
+                vertex(x, y);
+            }
+            // Sisi Kanan Bawah
+            vertex(x_pos + 4 + offsetX, cy_base);
+            // Bawah (ellipse 360-0)
+            for (let deg = 0; deg <= 360; deg += 10) {
+                let x = ellipseX(4, deg) + x_pos + offsetX;
+                let y = -ellipseY(1, deg) + offsetY - y_base;
+                vertex(x, y);
+            }
+            // Sisi Kiri Atas
+            vertex(x_pos - 4 + offsetX, offsetY - (y_base + height));
+            endShape(CLOSE);
+
+            // 2. Garis Putih (Hiasan)
+            stroke("white");
+            strokeWeight(4);
+            for (let i = 1; i <= 5; i++) {
+                let y_line = cy_base - 10 * i;
+                line(x_pos - 4 + offsetX, y_line, x_pos + 4 + offsetX, y_line);
+            }
+
+            // 3. Sumbu (Wick)
+            stroke(0); // Hitam
+            strokeWeight(3);
+            line(x_pos + offsetX, offsetY - (y_base + height), x_pos + offsetX, offsetY - (y_base + height + 10));
+
+            // 4. Api
+            stroke(colorPalette["flame_orange"]);
+            fill(colorPalette["flame_orange"]);
+            strokeWeight(1);
+            ellipse(x_pos + offsetX, offsetY - (y_base + height + 20), 8, 20);
+        }
+
+        function addDots(count, x_min, x_max, y_min, y_max, size_min, size_max) {
+            let colors = colorPalette["confetti_colors"];
+            noStroke();
+
+            for (let i = 0; i < count; i++) {
+                let x = random(x_min, x_max) + offsetX;
+                let y = random(y_min, y_max) + offsetY;
+
+                let color = random(colors);
+                fill(color);
+
+                let size = random(size_min, size_max);
+                ellipse(x, -y, size, size); // Membalik y
+            }
+        }
+
+        // --- Fungsi Gambar Utama ---
+        function draw() {
+            background("#d3dae8");
+            strokeWeight(3);
+
+            // --- Layer 1 (Bawah) ---
+            let y_offset1 = 0;
+
+            // Dasar Hijau Muda (Top)
+            drawCakeLayer(150, 60, "white", colorPalette["light_green"], y_offset1);
+
+            // Sisi Hijau Tua (Body - Bentuk Custom)
+            fill(colorPalette["medium_green"]);
+            stroke("white");
+            beginShape();
+            for (let deg = 0; deg <= 180; deg += 10) { // Sisi Kanan-Bawah
+                vertex(ellipseX(150, deg) + offsetX, -ellipseY(70, deg) + offsetY - y_offset1);
+            }
+            vertex(ellipseX(-150, 0) + offsetX, -ellipseY(70, 0) + offsetY - y_offset1); // Pindah ke kiri
+            for (let deg = 180; deg <= 360; deg += 10) { // Sisi Kiri-Atas (kembali)
+                vertex(ellipseX(150, deg) + offsetX, -ellipseY(60, deg) + offsetY - y_offset1);
+            }
+            endShape(CLOSE);
+
+            // --- Layer 2 (Tengah) ---
+            let y_offset2 = 70;
+
+            // Dasar Kuning Muda (Top)
+            drawCakeLayer(120, 48, "white", colorPalette["light_yellow"], y_offset2);
+
+            // Sisi Biru Baja (Body - Bentuk Custom)
+            fill(colorPalette["light_steel"]);
+            stroke(colorPalette["light_steel"]);
+            beginShape();
+            // Garis Atas (depan)
+            for (let i = 0; i <= 1800; i += 10) {
+                let x = ellipseX(120, 0.1 * i);
+                let y = ellipseY(-18, i) + 10;
+                vertex(x + offsetX, -y + offsetY - y_offset2);
+            }
+            // Sisi Kiri Bawah
+            vertex(-120 + offsetX, -y_offset2 + offsetY);
+            // Bawah (Belakang)
+            strokeWeight(1);
+            for (let deg = 180; deg <= 360; deg += 10) {
+                vertex(ellipseX(120, deg) + offsetX, -ellipseY(48, deg) + offsetY - y_offset2);
+            }
+            endShape(CLOSE);
+
+
+            // Cincin Krem (Icing)
+            drawCakeLayer(110, 44, colorPalette["cream"], colorPalette["cream"], y_offset2);
+
+            // Cincin Biru Langit (Icing Bawah)
+            fill(colorPalette["sky_blue"]);
+            stroke(colorPalette["sky_blue"]);
+            beginShape();
+            for (let deg = 0; deg <= 180; deg += 10) {
+                vertex(ellipseX(120, deg) + offsetX, -ellipseY(48, deg) + offsetY - (y_offset1 + 10)); // Atas
+            }
+            vertex(-120 + offsetX, -y_offset1 + offsetY); // Sisi Kiri Bawah
+            for (let deg = 180; deg <= 360; deg += 10) {
+                vertex(ellipseX(120, deg) + offsetX, -ellipseY(48, deg) + offsetY - y_offset1); // Bawah
+            }
+            endShape(CLOSE);
+
+            // --- Layer 3 (Atas) ---
+            let y_offset3 = 120;
+
+            // Dasar Cokelat Gelap (Top)
+            drawCakeLayer(80, 32, colorPalette["dark_brown"], colorPalette["dark_brown"], y_offset3);
+
+            // Sisi Cokelat (Body - Bentuk Custom)
+            fill(colorPalette["brown"]);
+            stroke(colorPalette["brown"]);
+            beginShape();
+            vertex(80 + offsetX, -y_offset2 + offsetY); // Sisi Kanan Bawah
+            vertex(80 + offsetX, -y_offset3 + offsetY); // Sisi Kanan Atas
+            for (let deg = 0; deg <= 180; deg += 10) { // Atas (depan)
+                vertex(ellipseX(80, deg) + offsetX, -ellipseY(32, deg) + offsetY - y_offset3);
+            }
+            vertex(-80 + offsetX, -y_offset2 + offsetY); // Sisi Kiri Bawah
+            for (let deg = 180; deg <= 360; deg += 10) { // Bawah (belakang)
+                vertex(ellipseX(80, deg) + offsetX, -ellipseY(32, deg) + offsetY - y_offset2);
+            }
+            endShape(CLOSE);
+
+            // Cincin Oranye (Icing)
+            drawCakeLayer(70, 28, colorPalette["orange"], colorPalette["orange"], y_offset3);
+
+            // Icing Cokelat Gelap (Bawah)
+            fill(colorPalette["dark_brown"]);
+            stroke(colorPalette["dark_brown"]);
+            beginShape();
+            for (let i = 0; i <= 1800; i += 10) { // Garis Atas (depan)
+                let x = ellipseX(80, 0.1 * i);
+                let y = ellipseY(-12, i) + 80;
+                vertex(x + offsetX, -y + offsetY - y_offset3);
+            }
+            vertex(-80 + offsetX, -y_offset3 + offsetY); // Sisi Kiri
+            strokeWeight(1);
+            for (let deg = 180; deg <= 360; deg += 10) { // Bawah (belakang)
+                vertex(ellipseX(80, deg) + offsetX, -ellipseY(32, deg) + offsetY - y_offset3);
+            }
+            endShape(CLOSE);
+
+            // --- Lilin ---
+            const candle_positions = [
+                [60, 120, 50],
+                [-60, 120, 50],
+                [0, 130, 50],
+                [30, 110, 50],
+                [-30, 110, 50]
+            ];
+
+            for (let pos of candle_positions) {
+                drawCandle(pos[0], pos[1], pos[2]);
+            }
+
+            // --- Confetti ---
+            const dot_regions = [
+                [80, -120, 120, -25, 30, 2, 5], // Bottom Layer (Front)
+                [40, -90, 90, -35, 10, 2, 5],  // Bottom Layer (Back)
+                [40, -80, 80, 60, 90, 2, 5],   // Middle Layer (Top/Front)
+                [30, -50, 50, 45, 70, 2, 5],   // Middle Layer (Back)
+                [50, -500, 500, 120, 300, 3, 5] // Background
+            ];
+
+            for (let region of dot_regions) {
+                addDots(...region);
+            }
+
+            // --- Teks Ucapan ---
+            fill(0); // Warna teks hitam
+            textAlign(CENTER);
+
+            // Happy Birthday
+            textFont("Curlz MT", 50); // Catatan: p5.js mungkin tidak memiliki font "Curlz MT". Ini akan menggunakan font default browser.
+            textStyle(BOLD);
+            text("Happy Birthday", offsetX, offsetY - 250);
+
+            // Ciaa<3
+            textFont("Curlz MT", 40);
+            text("Ciaa<3", offsetX + 170, offsetY - 350);
+        }
+    </script>
+</body>
+</html>
